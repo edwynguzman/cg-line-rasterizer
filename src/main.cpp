@@ -1,5 +1,6 @@
 #include "PixelRender.h"
 #include <algorithm>
+#include <cstdio>
 #include <cstdlib>
 #include <iostream>
 
@@ -12,9 +13,9 @@ public:
     // Convierte coordenadas de ventana con y=0 arriba al buffer con y=0 abajo
     void toCanvasCoords(double xpos, double ypos, int& outX, int& outY) const
     {
-        outX = static_cast<int>(xpos);
+        outX = (int)xpos;
         // Invierte el eje vertical para coincidir con el origen de setPixel
-        outY = height - 1 - static_cast<int>(ypos);
+        outY = height - 1 - (int)ypos;
     }
 
     // Dibuja una línea entera usando Bresenham para los 4 casos de pendiente
@@ -103,10 +104,47 @@ public:
         // Limpia el lienzo en cada frame antes de redibujar
         std::fill(m_buffer.begin(), m_buffer.end(), RGBA{ 0, 0, 0, 0 });
 
-        // Dibuja la línea actual solo si ambos extremos ya fueron definidos
+        // Dibuja la línea actual con el color seleccionado si ambos extremos son válidos
         if (m_x0 >= 0 && m_y0 >= 0 && m_x1 >= 0 && m_y1 >= 0)
         {
-            drawLine(m_x0, m_y0, m_x1, m_y1, RGBA{ 255, 255, 255, 255 });
+            drawLine(m_x0, m_y0, m_x1, m_y1, current_color);
+        }
+    }
+
+    // Sobrecarga la interfaz de ImGui para permitir cambiar el color actual de la línea
+    void drawInterface() override
+    {
+        double currentTime = glfwGetTime();
+        double deltaTime = currentTime - lastTime;
+
+        ImGui_ImplOpenGL3_NewFrame();
+        ImGui_ImplGlfw_NewFrame();
+        ImGui::NewFrame();
+
+        ImGui::SetNextWindowSize(ImVec2(320, 110), ImGuiCond_Once);
+        ImGui::Begin("Control Panel");
+
+        // Selector RGBA de ImGui en rango 0.0 a 1.0, convertido a bytes 0 a 255
+        if (ImGui::ColorEdit4("Color", picker_color))
+        {
+            current_color.r = (unsigned char)(picker_color[0] * 255.0f);
+            current_color.g = (unsigned char)(picker_color[1] * 255.0f);
+            current_color.b = (unsigned char)(picker_color[2] * 255.0f);
+            current_color.a = (unsigned char)(picker_color[3] * 255.0f);
+        }
+
+        ImGui::End();
+        ImGui::Render();
+        ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+
+        // Mantiene la actualización periódica del título cada segundo
+        if (deltaTime >= 1.0)
+        {
+            char title[256];
+            snprintf(title, sizeof(title), "CPixelRender - Pixels modified/s: %.2lf M", pixelsModifiedThisSecond / 1000000.0);
+            glfwSetWindowTitle(m_window, title);
+            pixelsModifiedThisSecond = 0;
+            lastTime = currentTime;
         }
     }
 
@@ -167,6 +205,10 @@ private:
     int m_y0 = -1;
     int m_x1 = -1;
     int m_y1 = -1;
+
+    // Color actual para la línea nueva y su representación normalizada para ImGui
+    RGBA current_color = { 255, 255, 255, 255 };
+    float picker_color[4] = { 1.0f, 1.0f, 1.0f, 1.0f };
 };
 
 int main() {
