@@ -9,6 +9,14 @@ public:
     CMyTest() {};
     ~CMyTest() {};
 
+    // Convierte coordenadas de ventana con y=0 arriba al buffer con y=0 abajo
+    void toCanvasCoords(double xpos, double ypos, int& outX, int& outY) const
+    {
+        outX = static_cast<int>(xpos);
+        // Invierte el eje vertical para coincidir con el origen de setPixel
+        outY = height - 1 - static_cast<int>(ypos);
+    }
+
     // Dibuja una línea entera usando Bresenham para los 4 casos de pendiente
     void drawLine(int x0, int y0, int x1, int y1, const RGBA& color)
     {
@@ -92,15 +100,13 @@ public:
 
     void update()
     {
-        std::fill(m_buffer.begin(), m_buffer.end(), RGBA{ 0,0,0,0 });
-        pixelsModifiedThisSecond += m_nPixels;
-        // tu código actual para modificar pixels...
-        for (int i = 0; i < m_nPixels; ++i)
+        // Limpia el lienzo en cada frame antes de redibujar
+        std::fill(m_buffer.begin(), m_buffer.end(), RGBA{ 0, 0, 0, 0 });
+
+        // Dibuja la línea actual solo si ambos extremos ya fueron definidos
+        if (m_x0 >= 0 && m_y0 >= 0 && m_x1 >= 0 && m_y1 >= 0)
         {
-            int x = rand() % width;
-            int y = rand() % height;
-            RGBA color = { (unsigned char)(rand() % 256), (unsigned char)(rand() % 256), (unsigned char)(rand() % 256), 255 };
-            setPixel(x, y, color);
+            drawLine(m_x0, m_y0, m_x1, m_y1, RGBA{ 255, 255, 255, 255 });
         }
     }
 
@@ -116,35 +122,51 @@ public:
             std::cout << "Key " << key << " released\n";
     }
 
-
     void onMouseButton(int button, int action, int mods) 
     {
-        if (button >= 0 && button < 3) 
-        {
-            double xpos, ypos;
-            glfwGetCursorPos(m_window, &xpos, &ypos);
-            if (action == GLFW_PRESS)
-            {
-                mouseButtonsDown[button] = true;
-                // Obtener posición actual del cursor
-                std::cout << "Mouse button " << button << " pressed at position (" << xpos << ", " << ypos << ")\n";
-            }
-            else if (action == GLFW_RELEASE)
-            {
+        // Solo procesa el botón izquierdo del mouse
+        if (button != GLFW_MOUSE_BUTTON_LEFT) return;
 
-                mouseButtonsDown[button] = false;
-                std::cout << "Mouse button " << button << " released at position (" << xpos << ", " << ypos << ")\n";
-            }
+        double xpos, ypos;
+        glfwGetCursorPos(m_window, &xpos, &ypos);
+
+        if (action == GLFW_PRESS)
+        {
+            // Evita iniciar una línea si el clic fue sobre el panel de ImGui
+            if (ImGui::GetIO().WantCaptureMouse) return;
+
+            // Activa el arrastre y fija ambos extremos en el punto del clic
+            mouseButtonsDown[button] = true;
+            toCanvasCoords(xpos, ypos, m_x0, m_y0);
+            m_x1 = m_x0;
+            m_y1 = m_y0;
+        }
+        else if (action == GLFW_RELEASE)
+        {
+            // Ignora el release si el clic no había iniciado sobre el lienzo
+            if (!mouseButtonsDown[button]) return;
+
+            // Termina el arrastre y deja fijo el extremo final en esta posición
+            mouseButtonsDown[button] = false;
+            toCanvasCoords(xpos, ypos, m_x1, m_y1);
         }
     }
 
     void onCursorPos(double xpos, double ypos) 
     {
-        if (mouseButtonsDown[0] || mouseButtonsDown[1] || mouseButtonsDown[2]) 
+        // Mueve solo el extremo final mientras el botón izquierdo sigue presionado
+        if (mouseButtonsDown[GLFW_MOUSE_BUTTON_LEFT])
         {
-            std::cout << "Mouse move at (" << xpos << ", " << ypos << ")\n";
+            toCanvasCoords(xpos, ypos, m_x1, m_y1);
         }
     }
+
+private:
+    // Extremos de la línea actual, inicializados fuera de la ventana
+    int m_x0 = -1;
+    int m_y0 = -1;
+    int m_x1 = -1;
+    int m_y1 = -1;
 };
 
 int main() {
