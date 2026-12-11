@@ -113,8 +113,14 @@ public:
         // Limpia el lienzo en cada frame antes de redibujar
         std::fill(m_buffer.begin(), m_buffer.end(), RGBA{ 0, 0, 0, 0 });
 
-        // Dibuja la línea actual con el color seleccionado si ambos extremos son válidos
-        if (m_x0 >= 0 && m_y0 >= 0 && m_x1 >= 0 && m_y1 >= 0)
+        // Dibuja todas las líneas guardadas con el color propio de cada una
+        for (size_t i = 0; i < m_lines.size(); ++i)
+        {
+            drawLine(m_lines[i].x0, m_lines[i].y0, m_lines[i].x1, m_lines[i].y1, m_lines[i].color);
+        }
+
+        // Dibuja la línea en progreso solo mientras el botón izquierdo sigue presionado
+        if (mouseButtonsDown[GLFW_MOUSE_BUTTON_LEFT] && m_x0 >= 0 && m_y0 >= 0 && m_x1 >= 0 && m_y1 >= 0)
         {
             drawLine(m_x0, m_y0, m_x1, m_y1, current_color);
         }
