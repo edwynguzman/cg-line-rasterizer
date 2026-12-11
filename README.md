@@ -73,6 +73,3 @@ make clean
 > [!IMPORTANT]
 > Ejecuta siempre las pruebas de rendimiento en modo **Release** a **64 bits**, plataforma `x64`, tal como exige el enunciado, para obtener mediciones reales de FPS al comparar Bresenham contra aritmética real. En Visual Studio, las rutas de `include/` y `glfw3.lib` solo están configuradas para `x64`.
 
-## Entrega
-
-De acuerdo con `docs/statement.pdf`, solo se debe entregar el archivo modificado `src/main.cpp`, o también `src/PixelRender.h` y `src/PixelRender.cpp` en caso de haberlos modificado, junto con las conclusiones de rendimiento en el correo.
