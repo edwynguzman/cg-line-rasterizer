@@ -3,6 +3,15 @@
 #include <cstdio>
 #include <cstdlib>
 #include <iostream>
+#include <vector>
+
+// Representa una línea guardada con sus dos puntos extremos y su color
+struct Line
+{
+    int x0, y0;
+    int x1, y1;
+    RGBA color;
+};
 
 class CMyTest : public CPixelRender
 {
@@ -187,6 +196,9 @@ public:
             // Termina el arrastre y deja fijo el extremo final en esta posición
             mouseButtonsDown[button] = false;
             toCanvasCoords(xpos, ypos, m_x1, m_y1);
+
+            // Guarda la línea terminada con sus extremos y su color en el vector
+            m_lines.push_back(Line{ m_x0, m_y0, m_x1, m_y1, current_color });
         }
     }
 
@@ -209,6 +221,9 @@ private:
     // Color actual para la línea nueva y su representación normalizada para ImGui
     RGBA current_color = { 255, 255, 255, 255 };
     float picker_color[4] = { 1.0f, 1.0f, 1.0f, 1.0f };
+
+    // Almacena todas las líneas confirmadas por el usuario
+    std::vector<Line> m_lines;
 };
 
 int main() {
