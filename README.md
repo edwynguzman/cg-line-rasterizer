@@ -22,9 +22,10 @@ cg-line-rasterizer/
 │   ├── glad.c                  # Cargador de funciones de OpenGL
 │   └── main.cpp                # Clase CMyTest y punto de entrada del programa
 ├── Makefile                    # Configuración de compilación para Linux y WSL
-├── line_rasterizer.sln         # Solución de Visual Studio para Windows
-├── line_rasterizer.vcxproj     # Configuración del proyecto en Visual Studio
-└── README.md                   # Documentación del proyecto
+├── line_rasterizer.sln              # Solución de Visual Studio para Windows
+├── line_rasterizer.vcxproj          # Configuración del proyecto en Visual Studio
+├── line_rasterizer.vcxproj.user     # Preferencias locales del proyecto en Visual Studio
+└── README.md                        # Documentación del proyecto
 ```
 
 ## Ejecución en Linux o WSL con Ubuntu

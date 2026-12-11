@@ -7,6 +7,7 @@ build/
 *.so
 
 # Visual Studio Community y MSBuild
+
 .vs/
 x64/
 x86/
@@ -58,3 +59,4 @@ Desktop.ini
 *.swp
 *.swo
 *~
+!line_rasterizer.vcxproj.user
