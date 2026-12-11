@@ -1,0 +1,60 @@
+# Compilación en Linux, GCC y Make
+build/
+*.o
+*.d
+*.out
+*.a
+*.so
+
+# Visual Studio Community y MSBuild
+.vs/
+x64/
+x86/
+Win32/
+ARM/
+ARM64/
+Debug/
+Release/
+ipch/
+Proyecto1/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.obj
+*.exe
+*.pdb
+*.ilk
+*.idb
+*.tlog
+*.log
+*.lastbuildstate
+*.recipe
+*.iobj
+*.ipdb
+*.pch
+*.res
+*.exp
+*.sdf
+*.opensdf
+*.VC.db
+*.VC.opendb
+
+# Archivos comprimidos y código base original
+*.zip
+base_code_tarea_1.zip
+
+# Estado local de ImGui y ejemplos de Android
+imgui.ini
+include/imgui/examples/example_android_opengl3/android/.gradle/
+include/imgui/examples/example_android_opengl3/android/build/
+
+# Editores y archivos temporales del sistema operativo
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+*~
