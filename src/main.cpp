@@ -1,5 +1,6 @@
 #include "PixelRender.h"
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <iostream>
@@ -108,21 +109,90 @@ public:
         }
     }
 
+    // Dibuja una línea usando aritmética real (y := y + m) para los 4 casos de pendiente
+    void drawLineReal(int x0, int y0, int x1, int y1, const RGBA& color)
+    {
+        // Si ambos extremos coinciden, pinta un solo píxel y evita dividir por cero
+        if (x0 == x1 && y0 == y1)
+        {
+            setPixel(x0, y0, color);
+            return;
+        }
+
+        int dx = std::abs(x1 - x0);
+        int dy = std::abs(y1 - y0);
+
+        // Pendiente suave: |m| <= 1, avanza en x usando y := y + m
+        if (dx >= dy)
+        {
+            if (x0 > x1)
+            {
+                std::swap(x0, x1);
+                std::swap(y0, y1);
+            }
+
+            // Calcula la pendiente real con signo para subir o bajar en y
+            float m = (float)(y1 - y0) / (float)(x1 - x0);
+            float y = (float)y0;
+
+            for (int x = x0; x <= x1; ++x)
+            {
+                // Redondea el valor real al píxel entero más cercano
+                setPixel(x, (int)std::round(y), color);
+                y += m;
+            }
+        }
+        // Pendiente empinada: |m| > 1, avanza en y usando x := x + 1/m
+        else
+        {
+            if (y0 > y1)
+            {
+                std::swap(x0, x1);
+                std::swap(y0, y1);
+            }
+
+            // Calcula el inverso de la pendiente real para evitar división por cero vertical
+            float invM = (float)(x1 - x0) / (float)(y1 - y0);
+            float x = (float)x0;
+
+            for (int y = y0; y <= y1; ++y)
+            {
+                // Redondea el valor real al píxel entero más cercano
+                setPixel((int)std::round(x), y, color);
+                x += invM;
+            }
+        }
+    }
+
     void update()
     {
         // Limpia el lienzo en cada frame antes de redibujar
         std::fill(m_buffer.begin(), m_buffer.end(), RGBA{ 0, 0, 0, 0 });
 
-        // Dibuja todas las líneas guardadas con el color propio de cada una
+        // Dibuja todas las líneas guardadas usando el algoritmo seleccionado
         for (size_t i = 0; i < m_lines.size(); ++i)
         {
-            drawLine(m_lines[i].x0, m_lines[i].y0, m_lines[i].x1, m_lines[i].y1, m_lines[i].color);
+            if (m_useRealArithmetic)
+            {
+                drawLineReal(m_lines[i].x0, m_lines[i].y0, m_lines[i].x1, m_lines[i].y1, m_lines[i].color);
+            }
+            else
+            {
+                drawLine(m_lines[i].x0, m_lines[i].y0, m_lines[i].x1, m_lines[i].y1, m_lines[i].color);
+            }
         }
 
         // Dibuja la línea en progreso solo mientras el botón izquierdo sigue presionado
         if (mouseButtonsDown[GLFW_MOUSE_BUTTON_LEFT] && m_x0 >= 0 && m_y0 >= 0 && m_x1 >= 0 && m_y1 >= 0)
         {
-            drawLine(m_x0, m_y0, m_x1, m_y1, current_color);
+            if (m_useRealArithmetic)
+            {
+                drawLineReal(m_x0, m_y0, m_x1, m_y1, current_color);
+            }
+            else
+            {
+                drawLine(m_x0, m_y0, m_x1, m_y1, current_color);
+            }
         }
     }
 
@@ -136,7 +206,7 @@ public:
         ImGui_ImplGlfw_NewFrame();
         ImGui::NewFrame();
 
-        ImGui::SetNextWindowSize(ImVec2(320, 140), ImGuiCond_Once);
+        ImGui::SetNextWindowSize(ImVec2(320, 160), ImGuiCond_Once);
         ImGui::Begin("Control Panel");
 
         // Selector RGBA de ImGui en rango 0.0 a 1.0, convertido a bytes 0 a 255
@@ -170,6 +240,9 @@ public:
                 m_lines.push_back(randomLine);
             }
         }
+
+        // Checkbox para alternar entre Bresenham y el algoritmo de aritmética real
+        ImGui::Checkbox("Use real arithmetic (y := y + m)", &m_useRealArithmetic);
 
         ImGui::End();
         ImGui::Render();
@@ -260,6 +333,9 @@ private:
 
     // Cuenta los frames renderizados dentro del intervalo de un segundo
     int m_frameCount = 0;
+
+    // Selecciona aritmética real (true) o Bresenham entero (false)
+    bool m_useRealArithmetic = false;
 };
 
 int main() {
