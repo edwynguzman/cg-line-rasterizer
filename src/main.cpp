@@ -21,7 +21,7 @@ public:
     ~CMyTest() {};
 
     // Convierte coordenadas de ventana con y=0 arriba al buffer con y=0 abajo
-    void toCanvasCoords(double xpos, double ypos, int& outX, int& outY) const
+    void toCanvasCoords(double xpos, double ypos, int& outX, int& outY)
     {
         outX = (int)xpos;
         // Invierte el eje vertical para coincidir con el origen de setPixel
