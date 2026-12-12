@@ -175,13 +175,17 @@ public:
         ImGui::Render();
         ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 
-        // Mantiene la actualización periódica del título cada segundo
+        // Cuenta cada frame dibujado para calcular los FPS cada segundo
+        m_frameCount++;
+
+        // Actualiza el título de la ventana con la tasa de frames per second
         if (deltaTime >= 1.0)
         {
+            double fps = m_frameCount / deltaTime;
             char title[256];
-            snprintf(title, sizeof(title), "CPixelRender - Pixels modified/s: %.2lf M", pixelsModifiedThisSecond / 1000000.0);
+            snprintf(title, sizeof(title), "CPixelRender - FPS: %.1lf", fps);
             glfwSetWindowTitle(m_window, title);
-            pixelsModifiedThisSecond = 0;
+            m_frameCount = 0;
             lastTime = currentTime;
         }
     }
@@ -253,6 +257,9 @@ private:
 
     // Almacena todas las líneas confirmadas por el usuario
     std::vector<Line> m_lines;
+
+    // Cuenta los frames renderizados dentro del intervalo de un segundo
+    int m_frameCount = 0;
 };
 
 int main() {
