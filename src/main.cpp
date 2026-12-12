@@ -136,7 +136,7 @@ public:
         ImGui_ImplGlfw_NewFrame();
         ImGui::NewFrame();
 
-        ImGui::SetNextWindowSize(ImVec2(320, 110), ImGuiCond_Once);
+        ImGui::SetNextWindowSize(ImVec2(320, 140), ImGuiCond_Once);
         ImGui::Begin("Control Panel");
 
         // Selector RGBA de ImGui en rango 0.0 a 1.0, convertido a bytes 0 a 255
@@ -146,6 +146,29 @@ public:
             current_color.g = (unsigned char)(picker_color[1] * 255.0f);
             current_color.b = (unsigned char)(picker_color[2] * 255.0f);
             current_color.a = (unsigned char)(picker_color[3] * 255.0f);
+        }
+
+        // Botón para agregar 1000 líneas con extremos y colores aleatorios
+        if (ImGui::Button("Add 1000 random lines"))
+        {
+            for (int i = 0; i < 1000; ++i)
+            {
+                Line randomLine;
+                // Limita las coordenadas al tamaño actual de la ventana
+                randomLine.x0 = rand() % width;
+                randomLine.y0 = rand() % height;
+                randomLine.x1 = rand() % width;
+                randomLine.y1 = rand() % height;
+                // Genera un color RGB aleatorio con opacidad completa
+                randomLine.color = {
+                    (unsigned char)(rand() % 256),
+                    (unsigned char)(rand() % 256),
+                    (unsigned char)(rand() % 256),
+                    255
+                };
+                // Agrega la línea generada a la lista para dibujarla en update
+                m_lines.push_back(randomLine);
+            }
         }
 
         ImGui::End();
