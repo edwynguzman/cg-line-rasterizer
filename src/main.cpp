@@ -214,7 +214,7 @@ public:
         ImGui_ImplGlfw_NewFrame();
         ImGui::NewFrame();
 
-        ImGui::SetNextWindowSize(ImVec2(320, 160), ImGuiCond_Once);
+        ImGui::SetNextWindowSize(ImVec2(320, 190), ImGuiCond_Once);
         ImGui::Begin("Control Panel");
 
         // Selector RGBA de ImGui en rango 0.0 a 1.0, convertido a bytes 0 a 255
@@ -251,6 +251,19 @@ public:
 
         // Checkbox para alternar entre Bresenham y el algoritmo de aritmética real
         ImGui::Checkbox("Use real arithmetic (y := y + m)", &m_useRealArithmetic);
+
+        // Muestra el total de líneas dibujadas leyendo el tamaño del vector
+        ImGui::Text("Lines: %d", (int)m_lines.size());
+
+        // Botón para eliminar todas las líneas y reiniciar el contador a cero
+        if (ImGui::Button("Clear lines"))
+        {
+            m_lines.clear();
+            m_x0 = -1;
+            m_y0 = -1;
+            m_x1 = -1;
+            m_y1 = -1;
+        }
 
         ImGui::End();
         ImGui::Render();
