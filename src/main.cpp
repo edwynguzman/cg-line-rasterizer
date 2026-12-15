@@ -48,10 +48,14 @@ public:
             // Determina si y sube o baja según el signo de la pendiente
             int stepY = (y0 <= y1) ? 1 : -1;
 
+            // Cambiamos multiplicaciones por sumas
+            int twoDy = dy + dy;
+            int diff = dx - dy;
+
             // Parámetro de decisión con la convención de la lámina: d = 2 * f(x+1, y+0.5)
-            int d = dx - 2 * dy;
-            int incStraight = -2 * dy;
-            int incDiag = 2 * (dx - dy);
+            int d = dx - twoDy;
+            int incStraight = -twoDy;
+            int incDiag = diff + diff;
             int y = y0;
 
             for (int x = x0; x <= x1; ++x)
@@ -84,10 +88,14 @@ public:
             // Determina si x avanza a la derecha o a la izquierda según la pendiente
             int stepX = (x0 <= x1) ? 1 : -1;
 
+            // Cambiamos multiplicaciones por sumas
+            int twoDx = dx + dx;
+            int diff = dy - dx;
+
             // Parámetro de decisión con la misma convención intercambiando dx y dy
-            int d = dy - 2 * dx;
-            int incStraight = -2 * dx;
-            int incDiag = 2 * (dy - dx);
+            int d = dy - twoDx;
+            int incStraight = -twoDx;
+            int incDiag = diff + diff;
             int x = x0;
 
             for (int y = y0; y <= y1; ++y)
